@@ -1,8 +1,4 @@
-﻿// Staff List page - SEWebApp
-// Owner: Arnav Singh
-// Lists every recall notice from the database, with search and sorting, and
-// lets a staff member select one to create a report from.
-using System.Globalization;
+﻿using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SEWebApp.Data;
