@@ -117,7 +117,12 @@ namespace SEWebApp.Controllers
                 .AsNoTracking()
                 .FirstOrDefaultAsync(r =>
                     r.RECALL_NUMBER == report.RECALL_NUMBER);
-
+           
+            var comments = await _context.CustomerComments
+    .AsNoTracking()
+    .Where(c => c.StaffReportId == report.ReportID)
+    .OrderBy(c => c.CreatedAt)
+    .ToListAsync();
 
 
             var device = new CustomerNoticeViewModel
@@ -133,7 +138,8 @@ namespace SEWebApp.Controllers
     .CountAsync(c => c.StaffReportId == report.ReportID),
                 Description = recall?.PRODUCT_DESCRIPTION
                     ?? "Device information unavailable",
-                ReportText = report.ReportText
+                ReportText = report.ReportText,
+                Comments = comments
             };
 
             return View(device);

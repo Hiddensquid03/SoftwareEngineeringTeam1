@@ -324,6 +324,40 @@
 }
 
 .device-comments-list {
+    /* Saved customer comments */
+    .device-comment-item {
+        max-width: 75%;
+        width: fit-content;
+        margin-left: 0;
+        margin-right: auto;
+        margin-bottom: 15px;
+        padding: 16px 20px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 14px 14px 14px 4px;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+        .device-comment-item p {
+            margin: 0 0 8px;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        .device-comment-item small {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            text-align: right;
+        }
+
+    @media (max-width: 768px) {
+        .device-comment-item {
+            max-width: 95%;
+        }
+    }
+
     margin-bottom: 30px;
 }
 

@@ -93,13 +93,40 @@
 
             <div class="device-comments-header">
                 <h3>Discussion & Comments</h3>
+           
                 <p>
                     Read feedback and discuss the findings
                     shared by the employee.
                 </p>
             </div>
 
+            
             <div class="device-comments-list">
+
+                @if (Model.Comments != null && Model.Comments.Any())
+                {
+                    @foreach (var comment in Model.Comments)
+                    {
+                        <div class="device-comment-item">
+                            <p style="white-space: pre-wrap;">
+                                @comment.CommentText
+                            </p>
+
+                            <small>
+                                @comment.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
+                            </small>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="device-comment-note">
+                        No comments yet. Be the first to comment.
+                    </p>
+                }
+
+            </div>
+
 
                 <div class="device-comment-form">
                     <h4>Add Your Comment</h4>
