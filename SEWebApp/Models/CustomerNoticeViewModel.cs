@@ -18,5 +18,7 @@ namespace SEWebApp.Models
         public string RecallNumber { get; set; } = "";
 
         public string ReportText { get; set; } = "";
+
+        public List<CustomerComment> Comments { get; set; } = new();
     }
 }

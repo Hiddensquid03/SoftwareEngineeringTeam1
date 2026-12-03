@@ -118,11 +118,12 @@
                         </p>
                     }
 
-                    <form asp-controller="Customer"
-                          asp-action="AddComment"
-                          asp-route-id="@Model.Id"
-                          method="post"
-                          asp-antiforgery="true">
+                    
+                    <form action="@Url.Action("AddComment", "Customer", new { id = Model.Id })"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
 
                         <label for="customerComment">
                             Your Comment

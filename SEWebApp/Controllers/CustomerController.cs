@@ -28,6 +28,15 @@ namespace SEWebApp.Controllers
                 .AsNoTracking()
                 .ToListAsync();
 
+            var commentCounts = await _context.CustomerComments
+    .GroupBy(c => c.StaffReportId)
+    .Select(g => new
+    {
+        StaffReportId = g.Key,
+        Count = g.Count()
+    })
+    .ToDictionaryAsync(x => x.StaffReportId, x => x.Count);
+
             var notices = reports.Select(report =>
             {
                 var recall = recalls.FirstOrDefault(r =>
@@ -42,7 +51,8 @@ namespace SEWebApp.Controllers
                     Manufacturer = recall?.FIRM_NAME
                         ?? "Manufacturer unavailable",
                     NoticeDate = report.DateCreated,
-                    CommentCount = 0,
+                    CommentCount = commentCounts.TryGetValue(
+    report.ReportID, out var count) ? count : 0,
                     Description = recall?.PRODUCT_DESCRIPTION
                         ?? "Device information unavailable",
                     ReportText = report.ReportText
@@ -91,6 +101,7 @@ namespace SEWebApp.Controllers
 
         public async Task<IActionResult> Details(int id)
         {
+
             var report = await _context.StaffReports
                 .AsNoTracking()
                 .FirstOrDefaultAsync(r =>
@@ -107,6 +118,8 @@ namespace SEWebApp.Controllers
                 .FirstOrDefaultAsync(r =>
                     r.RECALL_NUMBER == report.RECALL_NUMBER);
 
+
+
             var device = new CustomerNoticeViewModel
             {
                 Id = report.ReportID,
@@ -116,7 +129,8 @@ namespace SEWebApp.Controllers
                 Manufacturer = recall?.FIRM_NAME
                     ?? "Manufacturer unavailable",
                 NoticeDate = report.DateCreated,
-                CommentCount = 0,
+                CommentCount = await _context.CustomerComments
+    .CountAsync(c => c.StaffReportId == report.ReportID),
                 Description = recall?.PRODUCT_DESCRIPTION
                     ?? "Device information unavailable",
                 ReportText = report.ReportText
