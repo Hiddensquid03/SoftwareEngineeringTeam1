@@ -132,7 +132,8 @@ namespace SEWebApp.Controllers
             var comments = await _context.CustomerComments
     .AsNoTracking()
     .Where(c => c.StaffReportId == report.ReportID)
-    .OrderBy(c => c.CreatedAt)
+    .OrderByDescending(c => c.CreatedAt)
+.ThenByDescending(c => c.CustomerCommentId)
     .ToListAsync();
 
 
@@ -205,6 +206,45 @@ namespace SEWebApp.Controllers
                 "Your comment has been saved successfully.";
 
             return RedirectToAction("Details", new { id });
+
+
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteComment(int commentId)
+        {
+            // Find the comment in the database.
+            var comment = await _context.CustomerComments
+                .FirstOrDefaultAsync(c =>
+                    c.CustomerCommentId == commentId);
+
+            if (comment == null)
+            {
+                return NotFound();
+            }
+
+            // Only allow changes to comments on sent reports.
+            bool reportExists = await _context.StaffReports
+                .AnyAsync(r =>
+                    r.ReportID == comment.StaffReportId &&
+                    r.Status == "Sent");
+
+            if (!reportExists)
+            {
+                return NotFound();
+            }
+
+            int reportId = comment.StaffReportId;
+
+            // Delete the comment from SQL Server.
+            _context.CustomerComments.Remove(comment);
+            await _context.SaveChangesAsync();
+
+            TempData["CommentSuccess"] =
+                "Comment deleted successfully.";
+
+            return RedirectToAction("Details", new { id = reportId });
         }
 
     }
