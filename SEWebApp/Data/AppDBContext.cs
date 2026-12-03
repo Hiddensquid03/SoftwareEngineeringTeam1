@@ -11,10 +11,13 @@ namespace SEWebApp.Data
         {
         }
 
+        // The Recall Notice Database
         public DbSet<RecallNotice> RecallNotices { get; set; }
 
+        // The Database for Staff Reports
         public DbSet<StaffReport> StaffReports { get; set; }
 
+        // The Database for Customer Comments 
         public DbSet<CustomerComment> CustomerComments { get; set; }
     }
 }

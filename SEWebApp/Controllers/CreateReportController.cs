@@ -1,4 +1,4 @@
-﻿
+﻿// Controller for the page where a Staff member writes the Report for the selected Recall Notice
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SEWebApp.Models;
@@ -6,6 +6,8 @@ using SEWebApp.Data;
 
 namespace SEWebApp.Controllers
 {
+
+    // Creates a class called CreateReportController that inherits from the Controller class
     public class CreateReportController : Controller
     {
         private readonly AppDBContext _context;
@@ -15,23 +17,27 @@ namespace SEWebApp.Controllers
             _context = context;
         }
 
-        // Displaying the Create Report page
+        // Method to fetch & then display the Create Report page
         [HttpGet]
         public async Task<IActionResult> Index(string recallNumber)
         {
             if (string.IsNullOrWhiteSpace(recallNumber))
             {
-                return BadRequest("A valid Recall Number is required.");
+                return BadRequest("Invalid Recall Number!");
             }
 
+            // Fetches a specific Recall Notice from the Database, based on the
+            // provided Recall Number
             var recallNotice = await _context.RecallNotices
                 .FirstOrDefaultAsync(r => r.RECALL_NUMBER == recallNumber);
 
             if (recallNotice == null)
             {
-                return NotFound("Recall Notice not found: " + recallNumber);
+                return NotFound("Recall Notice: " + recallNumber + " not found!");
             }
 
+            // Creates a new instance of CreateReportViewModel to fetch only
+            // the relevant information from the Database
             var model = new CreateReportViewModel
             {
                 RECALL_NUMBER = recallNotice.RECALL_NUMBER,
@@ -44,13 +50,15 @@ namespace SEWebApp.Controllers
             return View(model);
         }
 
-        // Save report as a Draft
+        // Method for saving a report as a Draft
         [HttpPost]
         public async Task<IActionResult> SaveDraft(CreateReportViewModel model)
         {
+            // Ensures that the Recall Number is not null or empty,
+            // returns a Bad Request if it is
             if (string.IsNullOrWhiteSpace(model.RECALL_NUMBER))
             {
-                return BadRequest("Recall number was not received.");
+                return BadRequest("Invalid Recall Number!");
             }
 
             var recallNotice = await _context.RecallNotices
@@ -58,10 +66,12 @@ namespace SEWebApp.Controllers
 
             if (recallNotice == null)
             {
-                return NotFound("Recall Notice not found: " + model.RECALL_NUMBER);
+                return NotFound("Recall Notice: " + model.RECALL_NUMBER + " not found!");
             }
 
-            StaffReport report;
+            // ? Declares that the variable can be null, is the same for the method that
+            // sends a Report to the Customer
+            StaffReport? report;
 
             if (model.ReportID > 0)
             {
@@ -70,7 +80,7 @@ namespace SEWebApp.Controllers
 
                 if (report == null)
                 {
-                    return NotFound("Report not found.");
+                    return NotFound("Report not found!");
                 }
             }
             else
@@ -83,26 +93,31 @@ namespace SEWebApp.Controllers
                 _context.StaffReports.Add(report);
             }
 
+            // Assigns the relevant values to the Report object,
+            // and sets the Status to "Draft"
             report.RECALL_NUMBER = model.RECALL_NUMBER;
             report.ReportText = model.ReportText;
             report.Status = "Draft";
             report.LastModified = DateTime.Now;
 
+            // Saves the changes to the Database
             await _context.SaveChangesAsync();
 
             return RedirectToAction("EditDraft", new { reportID = report.ReportID });
         }
 
-        // Open an existing Draft
+        // Method for opening an existing Draft
         [HttpGet]
         public async Task<IActionResult> EditDraft(int reportID)
         {
+            // Searches the Staff Reports Database using the provided ReportID, and checks if it is a Draft
             var report = await _context.StaffReports
                 .FirstOrDefaultAsync(r => r.ReportID == reportID);
 
+            // Checks if it exists, and if it is a Draft
             if (report == null || report.Status != "Draft")
             {
-                return NotFound("Draft not found.");
+                return NotFound("Draft not found!");
             }
 
             var recallNotice = await _context.RecallNotices
@@ -110,9 +125,11 @@ namespace SEWebApp.Controllers
 
             if (recallNotice == null)
             {
-                return NotFound("Recall Notice not found.");
+                return NotFound("Recall Notice not found!");
             }
 
+            // Creates a new instance of CreateReportViewModel,
+            // to fetch the relevant information from the 2 Databases
             var model = new CreateReportViewModel
             {
                 ReportID = report.ReportID,
@@ -127,13 +144,13 @@ namespace SEWebApp.Controllers
             return View("Index", model);
         }
 
-        // Send report to customer
+        // Method to send a Report to the Customer
         [HttpPost]
         public async Task<IActionResult> SendToCustomer(CreateReportViewModel model)
         {
             if (string.IsNullOrWhiteSpace(model.RECALL_NUMBER))
             {
-                return BadRequest("Recall number was not received.");
+                return BadRequest("Invalid Recall Number!");
             }
 
             var recallNotice = await _context.RecallNotices
@@ -141,11 +158,12 @@ namespace SEWebApp.Controllers
 
             if (recallNotice == null)
             {
-                return NotFound("Recall Notice not found: " + model.RECALL_NUMBER);
+                return NotFound("Recall Notice: " + model.RECALL_NUMBER + " not found!");
             }
 
-            StaffReport report;
+            StaffReport? report;
 
+            // Checks if the Report already exists
             if (model.ReportID > 0)
             {
                 report = await _context.StaffReports
@@ -153,10 +171,11 @@ namespace SEWebApp.Controllers
 
                 if (report == null)
                 {
-                    return NotFound("Report not found.");
+                    return NotFound("Report not found!");
                 }
             }
             else
+            // Creates a new Report if it doesn't exist
             {
                 report = new StaffReport
                 {
@@ -165,7 +184,7 @@ namespace SEWebApp.Controllers
 
                 _context.StaffReports.Add(report);
             }
-
+            // Same as before, except sets the Status to "Sent"
             report.RECALL_NUMBER = model.RECALL_NUMBER;
             report.ReportText = model.ReportText;
             report.Status = "Sent";
@@ -173,21 +192,9 @@ namespace SEWebApp.Controllers
 
             await _context.SaveChangesAsync();
 
+            // Redirects the user to the main Staff Page after they send the Report to the Customer
             return RedirectToAction("Index", "Staff");
 
-            
-        }
-
-        [HttpPost]
-        public IActionResult CustomerNotice()
-        {
-            return RedirectToAction("Index", "CustomerNotice");
-        }
-
-        [HttpGet]
-        public IActionResult CustomerDetails()
-        {
-            return RedirectToAction("Index", "Staff");
         }
     }
 }
