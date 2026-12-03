@@ -16,5 +16,8 @@ namespace SEWebApp.Data
         public DbSet<StaffReport> StaffReports { get; set; }
 
         public DbSet<CustomerComment> CustomerComments { get; set; }
+
+
+
     }
 }

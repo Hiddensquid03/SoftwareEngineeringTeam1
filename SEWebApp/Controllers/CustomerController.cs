@@ -1,12 +1,16 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using SEWebApp.Data;
 using SEWebApp.Models;
 
+
 namespace SEWebApp.Controllers
 {
+    [Authorize(Roles = "Customer")]
     public class CustomerController : Controller
+
     {
         private readonly AppDBContext _context;
 
@@ -18,11 +22,14 @@ namespace SEWebApp.Controllers
         public async Task<IActionResult> Index(
             string? search, string sort = "newest")
         {
-            // Temporary test: retrieve all sent staff reports.
+
+            // Get all reports that staff have sent to customers.
             var reports = await _context.StaffReports
                 .AsNoTracking()
                 .Where(r => r.Status == "Sent")
                 .ToListAsync();
+
+
 
             var recalls = await _context.RecallNotices
                 .AsNoTracking()
@@ -102,11 +109,15 @@ namespace SEWebApp.Controllers
         public async Task<IActionResult> Details(int id)
         {
 
+
             var report = await _context.StaffReports
                 .AsNoTracking()
                 .FirstOrDefaultAsync(r =>
                     r.ReportID == id &&
                     r.Status == "Sent");
+
+
+
 
             if (report == null)
             {
@@ -151,10 +162,14 @@ namespace SEWebApp.Controllers
             int id, string? commentText)
         {
             // Check that the staff report exists and was sent.
+
+
             bool reportExists = await _context.StaffReports
                 .AnyAsync(r =>
                     r.ReportID == id &&
                     r.Status == "Sent");
+
+
 
             if (!reportExists)
             {
