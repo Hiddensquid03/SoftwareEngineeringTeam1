@@ -90,9 +90,7 @@ namespace SEWebApp.Controllers
 
             await _context.SaveChangesAsync();
 
-            // After saving, show the staff member their saved drafts list
-            // instead of reopening the same report.
-            return RedirectToAction("Index", "StaffDrafts");
+            return RedirectToAction("Index", "SavedDraftList");
         }
 
         // Open an existing Draft
@@ -176,8 +174,6 @@ namespace SEWebApp.Controllers
             await _context.SaveChangesAsync();
 
             return RedirectToAction("Index", "Staff");
-
-            
         }
 
         [HttpPost]
@@ -193,3 +189,4 @@ namespace SEWebApp.Controllers
         }
     }
 }
+
