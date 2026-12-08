@@ -1,96 +1,809 @@
 ﻿
+/* ANDtr Customer Dashboard */
+
 .customer-page {
-    max-width: 1150px;
-    margin: 30px auto;
-    padding: 20px;
-    font-family: Arial, sans-serif;
+    max-width: 1180px;
+    margin: 25px auto 60px;
+    padding: 25px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #172b4d;
 }
+
+/* Header */
 
 .customer-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 30px;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px 30px;
+    margin-bottom: 45px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(15, 35, 65, 0.05);
 }
 
 .company-logo {
-    border: 2px solid #222;
-    padding: 20px 45px;
-    font-size: 24px;
-    font-weight: bold;
+    border: none;
+    padding: 0;
+    color: #12395e;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
 }
+
+    .company-logo::before {
+        content: "+";
+        display: inline-grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        margin-right: 12px;
+        border-radius: 12px;
+        background: #1673c9;
+        color: #ffffff;
+        font-size: 30px;
+        vertical-align: middle;
+    }
 
 .customer-status {
-    border: 1px solid #333;
-    padding: 15px 25px;
-    border-radius: 5px;
+    padding: 11px 18px;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
 }
+
+    .customer-status::before {
+        content: "●";
+        margin-right: 8px;
+        font-size: 10px;
+    }
+
+.customer-page > hr {
+    display: none;
+}
+
+/* Page heading */
 
 .customer-page h2 {
-    margin-top: 45px;
-    margin-bottom: 15px;
+    margin: 0 0 12px;
+    font-size: clamp(30px, 4vw, 42px);
+    font-weight: 800;
+    letter-spacing: -1.4px;
+    color: #102c4c;
 }
 
+    .customer-page h2::before {
+        content: "CUSTOMER PORTAL";
+        display: block;
+        margin-bottom: 12px;
+        color: #1874c9;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
 .page-description {
-    color: #555;
+    color: #64748b;
+    font-size: 16px;
+    line-height: 1.6;
     margin-bottom: 30px;
 }
+
+/* Search and filter panel */
 
 .filter-form {
     display: flex;
     flex-wrap: wrap;
-    gap: 15px;
-    margin-bottom: 30px;
+    align-items: center;
+    gap: 14px;
+    padding: 24px;
+    margin-bottom: 35px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    box-shadow: 0 8px 28px rgba(15, 35, 65, 0.05);
 }
 
 .search-input,
 .sort-select {
-    padding: 12px;
-    border: 1px solid #aaa;
-    border-radius: 5px;
+    min-height: 48px;
+    padding: 12px 16px;
+    color: #263b55;
+    background: #f8fafc;
+    border: 1px solid #dbe3ee;
+    border-radius: 10px;
+    font-size: 14px;
 }
 
 .search-input {
     flex: 1;
-    min-width: 200px;
+    min-width: 230px;
 }
 
+.sort-select {
+    min-width: 170px;
+}
+
+    .search-input:focus,
+    .sort-select:focus {
+        outline: none;
+        border-color: #1673c9;
+        box-shadow: 0 0 0 4px rgba(22, 115, 201, 0.10);
+    }
+
 .filter-button {
-    background: #174a7e;
-    color: white;
-    border: none;
+    min-height: 48px;
     padding: 12px 22px;
-    border-radius: 5px;
+    color: #ffffff;
+    background: #1668b5;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
     cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
 }
 
     .filter-button:hover {
-        background: #10365c;
+        background: #104f8d;
+        transform: translateY(-2px);
     }
 
 .clear-button {
-    padding: 12px 20px;
-    color: #174a7e;
+    padding: 12px 16px;
+    color: #48627f;
+    font-weight: 600;
     text-decoration: none;
 }
 
+    .clear-button:hover {
+        color: #1668b5;
+    }
+
+/* Recall notice cards */
+
 .notice-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
     margin-top: 25px;
 }
 
 .notice-card {
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 18px;
-    background: #fafafa;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 28px;
+    margin: 0;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    box-shadow: 0 6px 24px rgba(15, 35, 65, 0.04);
 }
 
+    .notice-card::before {
+        content: "RECALL NOTICE";
+        align-self: flex-start;
+        padding: 7px 12px;
+        margin-bottom: 18px;
+        color: #155eaa;
+        background: #eaf4ff;
+        border-radius: 6px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
     .notice-card h3 {
+        margin-bottom: 18px;
         font-size: 20px;
+        font-weight: 750;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+        .notice-card h3 a {
+            color: #12395e;
+            text-decoration: none;
+        }
+
+            .notice-card h3 a:hover {
+                color: #1673c9;
+            }
+
+    .notice-card p {
+        margin-bottom: 12px;
+        font-size: 14px;
+        line-height: 1.65;
+        color: #61738a;
+        overflow-wrap: anywhere;
+    }
+
+        .notice-card p strong {
+            color: #314860;
+        }
+
+        .notice-card p:nth-of-type(3) {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .notice-card p:last-of-type {
+            margin-top: auto;
+            padding-top: 14px;
+            color: #1668b5;
+            font-weight: 700;
+        }
+
+/* Mobile responsiveness */
+
+@media (max-width: 768px) {
+    .customer-page {
+        padding: 14px;
+    }
+
+    .customer-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 22px;
+    }
+
+    .filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-input,
+    .sort-select,
+    .filter-button {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .notice-list {
+        grid-template-columns: 1fr;
+    }
+
+    .notice-card {
+        padding: 22px;
+    }
+}
+
+
+.device-details-page {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 20px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #1e293b;
+}
+
+.device-details-header {
+    margin-bottom: 30px;
+}
+
+    .device-details-header h1 {
+        font-size: 32px;
+        font-weight: 700;
+        margin: 10px 0;
+        color: #0f172a;
+    }
+
+    .device-details-header > p:last-child {
+        color: #64748b;
+        font-size: 16px;
+    }
+
+.device-eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #2563eb;
+    text-transform: uppercase;
+}
+
+.device-details-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 35px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+}
+
+.device-title-section {
+    padding-bottom: 25px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+    .device-title-section h2 {
+        font-size: 26px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-top: 10px;
+    }
+
+.device-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin: 30px 0;
+}
+
+.device-info-item {
+    background: #f8fafc;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+    .device-info-item span {
+        display: block;
+        font-size: 13px;
+        color: #64748b;
+        margin-bottom: 8px;
+    }
+
+    .device-info-item strong {
+        font-size: 16px;
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+.device-description-section {
+    margin-top: 30px;
+    padding: 25px;
+    background: #f8fafc;
+    border-radius: 10px;
+}
+
+    .device-description-section h3 {
+        font-size: 20px;
+        font-weight: 700;
         margin-bottom: 15px;
     }
 
-    .notice-card p {
+    .device-description-section p {
+        font-size: 15px;
+        line-height: 1.8;
+        color: #475569;
+    }
+
+.device-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.device-back-button {
+    display: inline-block;
+    padding: 12px 22px;
+    background: #2563eb;
+    color: white;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+    .device-back-button:hover {
+        background: #1d4ed8;
+        color: white;
+    }
+
+@media (max-width: 768px) {
+    .device-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .device-details-card {
+        padding: 20px;
+    }
+
+    .device-details-header h1 {
+        font-size: 26px;
+    }
+}
+
+
+/* ===== EMPLOYEE FINDINGS SECTION ===== */
+
+.device-findings-section {
+    margin-top: 30px;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+    .device-findings-section h3 {
+        font-size: 21px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 20px;
+    }
+
+.device-findings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.device-finding-item {
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+    .device-finding-item span {
+        display: block;
+        font-size: 13px;
+        color: #64748b;
         margin-bottom: 8px;
     }
+
+    .device-finding-item strong {
+        font-size: 16px;
+        color: #1e293b;
+    }
+
+.device-finding-summary {
+    padding: 20px;
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+}
+
+    .device-finding-summary h4 {
+        font-size: 17px;
+        font-weight: 700;
+        color: #1e40af;
+        margin-bottom: 10px;
+    }
+
+    .device-finding-summary p {
+        font-size: 15px;
+        line-height: 1.7;
+        color: #334155;
+    }
+
+@media (max-width: 768px) {
+    .device-findings-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== CUSTOMER COMMENTS SECTION ===== */
+
+.device-comments-section {
+    margin-top: 30px;
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.device-comments-header h3 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 8px;
+}
+
+.device-comments-header p {
+    font-size: 15px;
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+
+/* Customer comments */
+
+.device-comments-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.device-comment-item {
+    max-width: 85%;
+    min-width: 220px;
+    padding: 18px 22px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 14px;
+    text-align: left;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+}
+
+    .device-comment-item p {
+        margin: 8px 0;
+        color: #1e293b;
+        line-height: 1.6;
+        text-align: left;
+        white-space: pre-wrap;
+    }
+
+    .device-comment-item small {
+        display: block;
+        color: #64748b;
+        font-size: 12px;
+        text-align: left;
+    }
+
+.device-comment-number {
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.device-delete-button {
+    margin-top: 12px;
+    padding: 7px 14px;
+    background: #ffffff;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+    .device-delete-button:hover {
+        background: #fef2f2;
+    }
+
+@media (max-width: 768px) {
+    .device-comment-item {
+        max-width: 100%;
+        min-width: 0;
+        width: 100%;
+    }
+}
+
+
+.device-no-comments {
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.device-comment-form {
+    padding-top: 25px;
+    border-top: 1px solid #e2e8f0;
+}
+
+    .device-comment-form h4 {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 18px;
+    }
+
+    .device-comment-form label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 10px;
+    }
+
+    .device-comment-form textarea {
+        display: block;
+        width: 100%;
+        min-height: 130px;
+        padding: 15px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 15px;
+        line-height: 1.6;
+        color: #1e293b;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        resize: vertical;
+        box-sizing: border-box;
+    }
+
+        .device-comment-form textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .device-comment-form textarea:disabled {
+            background: #f8fafc;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+.device-comment-note {
+    margin: 12px 0 18px;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.device-comment-button {
+    display: inline-block;
+    padding: 12px 26px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+    .device-comment-button:hover:not(:disabled) {
+        background: #1d4ed8;
+    }
+
+    .device-comment-button:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+    }
+
+@media (max-width: 768px) {
+    .device-comments-section {
+        padding: 20px;
+    }
+}
+
+
+/* ===== DEVICE DETAILS PAGE ANIMATIONS ===== */
+
+/* 1. Smooth page entrance */
+@keyframes detailPageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ===== CUSTOMER MAIN PAGE ANIMATIONS ===== */
+
+/* Smooth entrance when the page loads */
+@keyframes customerPageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Animate recall notice cards */
+.notice-card {
+    animation: customerPageEnter 0.6s ease-out both;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+    /* Cards appear one after another */
+    .notice-card:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .notice-card:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .notice-card:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    .notice-card:nth-child(4) {
+        animation-delay: 0.4s;
+    }
+
+    /* Card lifts when the mouse moves over it */
+    .notice-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 28px rgba(37, 99, 235, 0.13);
+        border-color: #93c5fd;
+    }
+
+/* Smooth search input interaction */
+input[name="search"] {
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+    input[name="search"]:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+/* Smooth sorting dropdown interaction */
+select[name="sort"] {
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+    select[name="sort"]:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .notice-card {
+        animation: none;
+        transition: none;
+    }
+
+    input[name="search"],
+    select[name="sort"] {
+        transition: none;
+    }
+}
+
+
+/* Apply animation to the details page */
+.device-details-page {
+    animation: detailPageEnter 0.6s ease-out both;
+}
+
+    /* 2. Interactive information cards */
+    .device-details-page .device-info-item,
+    .device-details-page .device-finding-item {
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+        .device-details-page .device-info-item:hover,
+        .device-details-page .device-finding-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(37, 99, 235, 0.12);
+            border-color: #93c5fd;
+        }
+
+    /* 3. Smooth section highlighting */
+    .device-details-page .device-findings-section,
+    .device-details-page .device-comments-section {
+        transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+        .device-details-page .device-findings-section:hover,
+        .device-details-page .device-comments-section:hover {
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+            border-color: #bfdbfe;
+        }
+
+/* 4. Respect accessibility settings */
+@media (prefers-reduced-motion: reduce) {
+    .device-details-page {
+        animation: none;
+    }
+
+        .device-details-page .device-info-item,
+        .device-details-page .device-finding-item,
+        .device-details-page .device-findings-section,
+        .device-details-page .device-comments-section {
+            transition: none;
+        }
+}
+
+

@@ -1,51 +1,72 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
+using SEWebApp.Data;
 using SEWebApp.Models;
+
 
 namespace SEWebApp.Controllers
 {
+    [Authorize(Roles = "Customer")]
     public class CustomerController : Controller
+
     {
-        public IActionResult Index(
-            string? search,
-            string sort = "newest")
+        private readonly AppDBContext _context;
+
+        public CustomerController(AppDBContext context)
         {
-            // Temporary notices for testing.
-            // These represent notices shared with a customer.
-            var notices = new List<CustomerNoticeViewModel>
+            _context = context;
+        }
+
+        public async Task<IActionResult> Index(
+            string? search, string sort = "newest")
+        {
+
+            // Get all reports that staff have sent to customers.
+            var reports = await _context.StaffReports
+                .AsNoTracking()
+                .Where(r => r.Status == "Sent")
+                .ToListAsync();
+
+
+
+            var recalls = await _context.RecallNotices
+                .AsNoTracking()
+                .ToListAsync();
+
+            var commentCounts = await _context.CustomerComments
+    .GroupBy(c => c.StaffReportId)
+    .Select(g => new
+    {
+        StaffReportId = g.Key,
+        Count = g.Count()
+    })
+    .ToDictionaryAsync(x => x.StaffReportId, x => x.Count);
+
+            var notices = reports.Select(report =>
             {
-                new CustomerNoticeViewModel
-                {
-                    Id = 1,
-                    Title = "Infusion Pump Recall",
-                    Manufacturer = "Example Medical",
-                    NoticeDate = new DateTime(2026, 10, 20),
-                    CommentCount = 5,
-                    Description = "Pump safety recall notice."
-                },
+                var recall = recalls.FirstOrDefault(r =>
+                    r.RECALL_NUMBER == report.RECALL_NUMBER);
 
-                new CustomerNoticeViewModel
+                return new CustomerNoticeViewModel
                 {
-                    Id = 2,
-                    Title = "Patient Monitor Recall",
-                    Manufacturer = "Example Healthcare",
-                    NoticeDate = new DateTime(2026, 9, 15),
-                    CommentCount = 12,
-                    Description = "Patient monitor safety notice."
-                },
+                    Id = report.ReportID,
+                    RecallNumber = report.RECALL_NUMBER,
+                    Title = recall?.TRADE_NAME
+                        ?? report.RECALL_NUMBER,
+                    Manufacturer = recall?.FIRM_NAME
+                        ?? "Manufacturer unavailable",
+                    NoticeDate = report.DateCreated,
+                    CommentCount = commentCounts.TryGetValue(
+    report.ReportID, out var count) ? count : 0,
+                    Description = recall?.PRODUCT_DESCRIPTION
+                        ?? "Device information unavailable",
+                    ReportText = report.ReportText
+                };
+            }).ToList();
 
-                new CustomerNoticeViewModel
-                {
-                    Id = 3,
-                    Title = "Ventilator Product Recall",
-                    Manufacturer = "Example Devices",
-                    NoticeDate = new DateTime(2026, 8, 2),
-                    CommentCount = 3,
-                    Description = "Ventilator product recall notice."
-                }
-            };
-
-            // Search by notice title or manufacturer.
+            // Search
             if (!string.IsNullOrWhiteSpace(search))
             {
                 notices = notices.Where(n =>
@@ -59,8 +80,8 @@ namespace SEWebApp.Controllers
                 ).ToList();
             }
 
-            // Sort notices based on the selected option.
-            notices = sort.ToLowerInvariant() switch
+            // Sorting
+            notices = (sort ?? "newest").ToLowerInvariant() switch
             {
                 "oldest" => notices
                     .OrderBy(n => n.NoticeDate)
@@ -79,29 +100,152 @@ namespace SEWebApp.Controllers
                     .ToList()
             };
 
-            // Keep selected values after submitting.
             ViewBag.Search = search;
             ViewBag.Sort = sort;
 
             return View(notices);
         }
 
-        public IActionResult Details(int id)
+        public async Task<IActionResult> Details(int id)
         {
-            // Temporary device information until the database is connected.
+
+
+            var report = await _context.StaffReports
+                .AsNoTracking()
+                .FirstOrDefaultAsync(r =>
+                    r.ReportID == id &&
+                    r.Status == "Sent");
+
+
+
+
+            if (report == null)
+            {
+                return NotFound();
+            }
+
+            var recall = await _context.RecallNotices
+                .AsNoTracking()
+                .FirstOrDefaultAsync(r =>
+                    r.RECALL_NUMBER == report.RECALL_NUMBER);
+           
+            var comments = await _context.CustomerComments
+    .AsNoTracking()
+    .Where(c => c.StaffReportId == report.ReportID)
+    .OrderByDescending(c => c.CreatedAt)
+.ThenByDescending(c => c.CustomerCommentId)
+    .ToListAsync();
+
+
             var device = new CustomerNoticeViewModel
             {
-                Id = id,
-                Title = "Infusion Pump Recall",
-                Manufacturer = "MedTech Ltd",
-                NoticeDate = new DateTime(2026, 1, 15),
-                CommentCount = 3,
-                Description = "This medical device has been recalled due to a potential safety issue. Customers should review the manufacturer's instructions."
+                Id = report.ReportID,
+                RecallNumber = report.RECALL_NUMBER,
+                Title = recall?.TRADE_NAME
+                    ?? report.RECALL_NUMBER,
+                Manufacturer = recall?.FIRM_NAME
+                    ?? "Manufacturer unavailable",
+                NoticeDate = report.DateCreated,
+                CommentCount = await _context.CustomerComments
+    .CountAsync(c => c.StaffReportId == report.ReportID),
+                Description = recall?.PRODUCT_DESCRIPTION
+                    ?? "Device information unavailable",
+                ReportText = report.ReportText,
+                Comments = comments
             };
 
             return View(device);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddComment(
+            int id, string? commentText)
+        {
+            // Check that the staff report exists and was sent.
+
+
+            bool reportExists = await _context.StaffReports
+                .AnyAsync(r =>
+                    r.ReportID == id &&
+                    r.Status == "Sent");
+
+
+
+            if (!reportExists)
+            {
+                return NotFound();
+            }
+
+            // Check that the customer entered a valid comment.
+            string comment = commentText?.Trim() ?? "";
+
+            if (string.IsNullOrWhiteSpace(comment) ||
+                comment.Length > 2000)
+            {
+                TempData["CommentError"] =
+                    "Please enter a comment of up to 2000 characters.";
+
+                return RedirectToAction("Details", new { id });
+            }
+
+            // Create a new customer comment.
+            var newComment = new CustomerComment
+            {
+                StaffReportId = id,
+                CommentText = comment,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            // Save the comment using Entity Framework Core.
+            _context.CustomerComments.Add(newComment);
+
+            await _context.SaveChangesAsync();
+
+            TempData["CommentSuccess"] =
+                "Your comment has been saved successfully.";
+
+            return RedirectToAction("Details", new { id });
+
+
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteComment(int commentId)
+        {
+            // Find the comment in the database.
+            var comment = await _context.CustomerComments
+                .FirstOrDefaultAsync(c =>
+                    c.CustomerCommentId == commentId);
+
+            if (comment == null)
+            {
+                return NotFound();
+            }
+
+            // Only allow changes to comments on sent reports.
+            bool reportExists = await _context.StaffReports
+                .AnyAsync(r =>
+                    r.ReportID == comment.StaffReportId &&
+                    r.Status == "Sent");
+
+            if (!reportExists)
+            {
+                return NotFound();
+            }
+
+            int reportId = comment.StaffReportId;
+
+            // Delete the comment from SQL Server.
+            _context.CustomerComments.Remove(comment);
+            await _context.SaveChangesAsync();
+
+            TempData["CommentSuccess"] =
+                "Comment deleted successfully.";
+
+            return RedirectToAction("Details", new { id = reportId });
+        }
+
     }
 }
-

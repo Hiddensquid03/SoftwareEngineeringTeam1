@@ -15,6 +15,7 @@
 
         <!-- Changed from asp-action to explicit action path to guarantee routing works -->
         <form action="/Home/Login" method="post">
+            @Html.AntiForgeryToken()
             <div style="margin-bottom: 20px;">
                 <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #495057;">Username</label>
                 <input type="text" name="username" style="width: 100%; padding: 14px; font-size: 16px; border: 1px solid #ced4da; border-radius: 6px; box-sizing: border-box;" placeholder="Enter username" required />
