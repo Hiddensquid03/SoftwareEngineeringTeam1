@@ -1,5 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SEWebApp.Models;
 using SEWebApp.Data;
@@ -90,7 +89,7 @@ namespace SEWebApp.Controllers
 
             await _context.SaveChangesAsync();
 
-            return RedirectToAction("EditDraft", new { reportID = report.ReportID });
+            return RedirectToAction("Index", "StaffDraftList");
         }
 
         // Open an existing Draft
