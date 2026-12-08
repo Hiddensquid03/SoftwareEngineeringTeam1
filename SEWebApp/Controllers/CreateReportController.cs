@@ -90,7 +90,7 @@ namespace SEWebApp.Controllers
 
             await _context.SaveChangesAsync();
 
-            return RedirectToAction("Index", "StaffDrafts");
+            return RedirectToAction("Index", "StaffDraftList");
         }
 
         // Open an existing Draft
