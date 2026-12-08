@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SEWebApp.Models;
 using SEWebApp.Data;
@@ -89,7 +90,7 @@ namespace SEWebApp.Controllers
 
             await _context.SaveChangesAsync();
 
-            return RedirectToAction("Index", "StaffDraftList");
+            return RedirectToAction("Index", "StaffDrafts");
         }
 
         // Open an existing Draft
@@ -173,8 +174,6 @@ namespace SEWebApp.Controllers
             await _context.SaveChangesAsync();
 
             return RedirectToAction("Index", "Staff");
-
-            
         }
 
         [HttpPost]
