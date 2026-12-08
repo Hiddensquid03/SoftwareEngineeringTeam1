@@ -90,7 +90,9 @@ namespace SEWebApp.Controllers
 
             await _context.SaveChangesAsync();
 
-            return RedirectToAction("EditDraft", new { reportID = report.ReportID });
+            // After saving, show the staff member their saved drafts list
+            // instead of reopening the same report.
+            return RedirectToAction("Index", "StaffDrafts");
         }
 
         // Open an existing Draft
