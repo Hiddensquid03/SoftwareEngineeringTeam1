@@ -19,5 +19,8 @@ namespace SEWebApp.Data
 
         // The Database for Customer Comments 
         public DbSet<CustomerComment> CustomerComments { get; set; }
+
+
+
     }
 }

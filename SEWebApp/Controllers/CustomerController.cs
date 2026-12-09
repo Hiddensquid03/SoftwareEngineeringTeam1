@@ -1,12 +1,16 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using SEWebApp.Data;
 using SEWebApp.Models;
 
+
 namespace SEWebApp.Controllers
 {
+    [Authorize(Roles = "Customer")]
     public class CustomerController : Controller
+
     {
         private readonly AppDBContext _context;
 
@@ -18,11 +22,14 @@ namespace SEWebApp.Controllers
         public async Task<IActionResult> Index(
             string? search, string sort = "newest")
         {
-            // Temporary test: retrieve all sent staff reports.
+
+            // Get all reports that staff have sent to customers.
             var reports = await _context.StaffReports
                 .AsNoTracking()
                 .Where(r => r.Status == "Sent")
                 .ToListAsync();
+
+
 
             var recalls = await _context.RecallNotices
                 .AsNoTracking()
@@ -102,11 +109,15 @@ namespace SEWebApp.Controllers
         public async Task<IActionResult> Details(int id)
         {
 
+
             var report = await _context.StaffReports
                 .AsNoTracking()
                 .FirstOrDefaultAsync(r =>
                     r.ReportID == id &&
                     r.Status == "Sent");
+
+
+
 
             if (report == null)
             {
@@ -121,7 +132,8 @@ namespace SEWebApp.Controllers
             var comments = await _context.CustomerComments
     .AsNoTracking()
     .Where(c => c.StaffReportId == report.ReportID)
-    .OrderBy(c => c.CreatedAt)
+    .OrderByDescending(c => c.CreatedAt)
+.ThenByDescending(c => c.CustomerCommentId)
     .ToListAsync();
 
 
@@ -151,10 +163,14 @@ namespace SEWebApp.Controllers
             int id, string? commentText)
         {
             // Check that the staff report exists and was sent.
+
+
             bool reportExists = await _context.StaffReports
                 .AnyAsync(r =>
                     r.ReportID == id &&
                     r.Status == "Sent");
+
+
 
             if (!reportExists)
             {
@@ -190,6 +206,45 @@ namespace SEWebApp.Controllers
                 "Your comment has been saved successfully.";
 
             return RedirectToAction("Details", new { id });
+
+
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteComment(int commentId)
+        {
+            // Find the comment in the database.
+            var comment = await _context.CustomerComments
+                .FirstOrDefaultAsync(c =>
+                    c.CustomerCommentId == commentId);
+
+            if (comment == null)
+            {
+                return NotFound();
+            }
+
+            // Only allow changes to comments on sent reports.
+            bool reportExists = await _context.StaffReports
+                .AnyAsync(r =>
+                    r.ReportID == comment.StaffReportId &&
+                    r.Status == "Sent");
+
+            if (!reportExists)
+            {
+                return NotFound();
+            }
+
+            int reportId = comment.StaffReportId;
+
+            // Delete the comment from SQL Server.
+            _context.CustomerComments.Remove(comment);
+            await _context.SaveChangesAsync();
+
+            TempData["CommentSuccess"] =
+                "Comment deleted successfully.";
+
+            return RedirectToAction("Details", new { id = reportId });
         }
 
     }

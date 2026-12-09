@@ -35,7 +35,7 @@
             </div>
 
             <div class="device-info-item">
-                <span>Recall Date</span>
+                <span>Report Created</span>
                 <strong>@Model.NoticeDate.ToString("dd MMMM yyyy")</strong>
             </div>
 
@@ -57,19 +57,21 @@
 
             <h3>Employee Risk Assessment</h3>
 
+           
             <div class="device-findings-grid">
 
                 <div class="device-finding-item">
-                    <span>Review Status</span>
-                    <strong>Example Review</strong>
+                    <span>Report Status</span>
+                    <strong>Sent</strong>
                 </div>
 
                 <div class="device-finding-item">
-                    <span>Risk Level</span>
-                    <strong>Not yet assigned</strong>
+                    <span>Recall Number</span>
+                    <strong>@Model.RecallNumber</strong>
                 </div>
 
             </div>
+
 
             
             <div class="device-finding-summary">
@@ -105,18 +107,37 @@
 
                 @if (Model.Comments != null && Model.Comments.Any())
                 {
+
                     @foreach (var comment in Model.Comments)
                     {
                         <div class="device-comment-item">
-                            <p style="white-space: pre-wrap;">
-                                @comment.CommentText
-                            </p>
+
+                            <div class="device-comment-number">
+                                Comment #@comment.CustomerCommentId
+                            </div>
+
+                            <p>@comment.CommentText</p>
 
                             <small>
                                 @comment.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
                             </small>
+
+                            <form action="@Url.Action("DeleteComment", "Customer", new { commentId = comment.CustomerCommentId })"
+                                  method="post"
+                                  onsubmit="return confirm('Are you sure you want to delete this comment?');">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="device-delete-button">
+                                    Delete Comment
+                                </button>
+
+                            </form>
+
                         </div>
                     }
+
                 }
                 else
                 {

@@ -103,7 +103,7 @@ namespace SEWebApp.Controllers
             // Saves the changes to the Database
             await _context.SaveChangesAsync();
 
-            return RedirectToAction("EditDraft", new { reportID = report.ReportID });
+            return RedirectToAction("Index", "SavedDraftList");
         }
 
         // Method for opening an existing Draft
@@ -194,7 +194,19 @@ namespace SEWebApp.Controllers
 
             // Redirects the user to the main Staff Page after they send the Report to the Customer
             return RedirectToAction("Index", "Staff");
+        }
 
+        [HttpPost]
+        public IActionResult CustomerNotice()
+        {
+            return RedirectToAction("Index", "CustomerNotice");
+        }
+
+        [HttpGet]
+        public IActionResult CustomerDetails()
+        {
+            return RedirectToAction("Index", "Staff");
         }
     }
 }
+

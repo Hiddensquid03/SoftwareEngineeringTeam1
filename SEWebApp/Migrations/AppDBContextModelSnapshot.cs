@@ -46,6 +46,27 @@ namespace SEWebApp.Migrations
                     b.ToTable("CustomerComments");
                 });
 
+            modelBuilder.Entity("SEWebApp.Models.CustomerReportShare", b =>
+                {
+                    b.Property<int>("CustomerReportShareId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CustomerReportShareId"));
+
+                    b.Property<string>("CustomerUsername")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("StaffReportId")
+                        .HasColumnType("int");
+
+                    b.HasKey("CustomerReportShareId");
+
+                    b.ToTable("CustomerReportShares");
+                });
+
             modelBuilder.Entity("SEWebApp.Models.RecallNotice", b =>
                 {
                     b.Property<string>("RECALL_NUMBER")
