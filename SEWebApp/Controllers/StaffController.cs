@@ -82,7 +82,7 @@ namespace SEWebApp.Controllers
         [HttpGet]
         public IActionResult StaffList()
         {
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "SavedDraftListController");
         }
     }
 }
