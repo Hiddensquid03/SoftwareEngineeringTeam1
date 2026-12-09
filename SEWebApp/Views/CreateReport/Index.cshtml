@@ -5,11 +5,6 @@
 }
 
 <div class="container mt-4">
-    <button type="button"
-            onclick="window.location.href='/Customer/Index'"
-            class="btn btn-secondary">
-        Customer Notices
-    </button>
 
     <a href="/Home/Index"
        class="btn btn-outline-secondary ms-2">
@@ -20,9 +15,26 @@
         <button type="button"
                 onclick="window.location.href='/Staff/Index'"
                 class="btn btn-secondary">
-            Dashboard
+            Recall Database
         </button>
+
+        <button type="button"
+                onclick="window.location.href='/Customer/Index'"
+                class="btn btn-secondary">
+            Client List
+        </button>
+
+        <!-- Currently redirects to the Login page,
+                as was producing errors when the onclick line was commented out-->
+        <button type="button"
+                onclick="window.location.href='/Home/Index'"
+                class="btn btn-secondary">
+            Staff List
+        </button>
+
     </div>
+
+</div>
 
 <div class="container mt-4">
 
@@ -42,11 +54,11 @@
         </div>
     </div>
 
-    <!-- Report Writing -->
+
+    <!-- Staff Report Writing -->
 
     <form method="post">
 
-        <!-- Explicitly send the recall number to the controller -->
         <input type="hidden"
                name="RECALL_NUMBER"
                value="@Model.RECALL_NUMBER" />
@@ -57,6 +69,60 @@
 
         <h4>Write Report</h4>
 
+        <!--Instructions on formatting the Report text-->
+        <div class="alert alert-info">
+
+            <strong>Report Formatting Instructions</strong>
+
+            <p>
+                Use the following buttons to format your Report's text;
+                paste the "Start" tag before the text you want to format
+                and the "End" tag after it
+            </p>
+
+        </div>
+
+        <!--Buttons for formatting text in bold, italic, underline & newline-->
+        <div class="mb-3">
+
+            <button type="button" class="btn btn-secondary mb-2"
+                    onclick="copyTag('<strong>')">
+                Bold: Start
+            </button>
+
+            <button type="button" class="btn btn-secondary mb-2"
+                    onclick="copyTag('</strong>')">
+                Bold: End
+            </button>
+
+            <button type="button" class="btn btn-secondary mb-2"
+                    onclick="copyTag('<em>')">
+                Italic: Start
+            </button>
+
+            <button type="button" class="btn btn-secondary mb-2"
+                    onclick="copyTag('</em>')">
+                Italic: End
+            </button>
+
+            <button type="button" class="btn btn-secondary mb-2"
+                    onclick="copyTag('<u>')">
+                Underline: Start
+            </button>
+
+            <button type="button" class="btn btn-secondary mb-2"
+                    onclick="copyTag('</u>')">
+                Underline: End
+            </button>
+
+            <button type="button" class="btn btn-secondary mb-2"
+                    onclick="copyTag('<br />')">
+                New Line
+            </button>
+
+        </div>
+
+        <!--Text box that the Report is typed in-->
         <div class="mb-4">
 
             <textarea name="ReportText"
@@ -80,5 +146,12 @@
         </button>
 
     </form>
+
+    <!--JavaScript needed for copying the HTML tags-->
+    <script>
+            function copyTag(tag) {
+                navigator.clipboard.writeText(tag);
+            }
+    </script>
 
 </div>
