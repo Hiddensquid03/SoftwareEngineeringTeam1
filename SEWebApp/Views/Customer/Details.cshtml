@@ -8,10 +8,21 @@
 
 <link rel="stylesheet" href="~/css/customer.css" asp-append-version="true" />
 
+<style>
+    /* Hide the default SEWebApp navigation */
+    body > header,
+    body > footer {
+        display: none !important;
+    }
+</style>
+
+
 
 
 <div class="device-details-page">
 
+    
+   
     <div class="device-details-header">
         <p class="device-eyebrow">MEDICAL DEVICE SAFETY PLATFORM</p>
         <h1>Medical Device Recall Details</h1>
@@ -107,13 +118,13 @@
 
                 @if (Model.Comments != null && Model.Comments.Any())
                 {
-
+                    int commentNumber = 1;
                     @foreach (var comment in Model.Comments)
                     {
                         <div class="device-comment-item">
 
                             <div class="device-comment-number">
-                                Comment #@comment.CustomerCommentId
+                                Comment #@commentNumber
                             </div>
 
                             <p>@comment.CommentText</p>
@@ -136,6 +147,7 @@
                             </form>
 
                         </div>
+                        commentNumber++;
                     }
 
                 }

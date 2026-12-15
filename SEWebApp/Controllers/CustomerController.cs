@@ -1,6 +1,8 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using SEWebApp.Data;
 using SEWebApp.Models;
@@ -133,8 +135,10 @@ namespace SEWebApp.Controllers
             var comments = await _context.CustomerComments
     .AsNoTracking()
     .Where(c => c.StaffReportId == report.ReportID)
-    .OrderByDescending(c => c.CreatedAt)
-.ThenByDescending(c => c.CustomerCommentId)
+
+.OrderBy(c => c.CreatedAt)
+.ThenBy(c => c.CustomerCommentId)
+
     .ToListAsync();
 
 
@@ -303,6 +307,17 @@ namespace SEWebApp.Controllers
 
             return RedirectToAction("Details", new { id = reportId });
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SignOutCustomer()
+        {
+            await HttpContext.SignOutAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme);
+
+            return RedirectToAction("Index", "Home");
+        }
+
 
     }
 }

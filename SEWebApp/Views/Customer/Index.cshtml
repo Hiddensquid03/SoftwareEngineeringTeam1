@@ -4,7 +4,46 @@
     ViewData["Title"] = "Customer Main Page";
 }
 
-<link rel="stylesheet" href="~/css/customer.css" />
+<link rel="stylesheet"
+      href="~/css/customer.css"
+      asp-append-version="true" />
+
+      
+<style>
+    /* Hide default navigation on Customer dashboard */
+    body > header,
+    body > footer {
+        display: none !important;
+    }
+</style>
+
+
+<div class="d-flex align-items-center gap-3 flex-wrap">
+
+    <a href="@Url.Action("Index", "Customer")"
+       class="btn btn-outline-primary">
+        Dashboard
+    </a>
+
+    <span class="customer-status">
+        Logged in as customer
+    </span>
+
+    <form action="@Url.Action("SignOutCustomer", "Customer")"
+          method="post"
+          class="m-0">
+
+        @Html.AntiForgeryToken()
+
+        <button type="submit"
+                class="btn btn-outline-danger">
+            Sign Out
+        </button>
+    </form>
+
+</div>
+
+
 
 <div class="customer-page">
 
@@ -98,6 +137,8 @@
                             @notice.Title
                         </a>
                     </h3>
+
+
 
 
 
