@@ -807,3 +807,106 @@ select[name="sort"] {
 }
 
 
+/* ANDtr PDF Export Styling */
+
+@media print {
+
+    @page {
+        size: A4;
+        margin: 15mm;
+    }
+
+    /* Hide website navigation */
+    body > header,
+    body > footer {
+        display: none !important;
+    }
+
+    /* Hide buttons and comment input */
+    .device-actions,
+    .device-comment-form,
+    .device-delete-button {
+        display: none !important;
+    }
+
+    /* Use the full printable page */
+    body > .container {
+        width: 100% !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    body,
+    .device-details-page {
+        background: white !important;
+        color: #111827 !important;
+    }
+
+    .device-details-page {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        animation: none !important;
+    }
+
+    .device-details-card {
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    /* Device information */
+    .device-info-item,
+    .device-finding-item {
+        background: white !important;
+        border: 1px solid #d1d5db !important;
+        break-inside: avoid;
+    }
+
+    /* Employee report */
+    .device-description-section,
+    .device-findings-section,
+    .device-comments-section {
+        background: white !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 14px 0 !important;
+    }
+
+    .device-finding-summary {
+        background: white !important;
+        border-left: 3px solid #2563eb !important;
+        overflow-wrap: anywhere;
+    }
+
+    /* Saved customer comments */
+    .device-comments-list {
+        display: block !important;
+    }
+
+    .device-comment-item {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-bottom: 12px !important;
+        background: white !important;
+        border: 1px solid #d1d5db !important;
+        text-align: left !important;
+        break-inside: avoid;
+        overflow-wrap: anywhere;
+    }
+
+        .device-comment-item p,
+        .device-comment-item small {
+            text-align: left !important;
+        }
+
+    /* Disable animation while printing */
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+

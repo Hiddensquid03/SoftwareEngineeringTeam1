@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using SEWebApp.Data;
 using SEWebApp.Models;
+using SEWebApp.Services;
 
 
 namespace SEWebApp.Controllers
@@ -209,6 +210,62 @@ namespace SEWebApp.Controllers
 
 
         }
+
+
+        public async Task<IActionResult> DownloadPdf(int id)
+        {
+            // Get the staff report.
+            var report = await _context.StaffReports
+                .AsNoTracking()
+                .FirstOrDefaultAsync(r =>
+                    r.ReportID == id &&
+                    r.Status == "Sent");
+
+            if (report == null)
+            {
+                return NotFound();
+            }
+
+            // Get the related medical device information.
+            var recall = await _context.RecallNotices
+                .AsNoTracking()
+                .FirstOrDefaultAsync(r =>
+                    r.RECALL_NUMBER == report.RECALL_NUMBER);
+
+            // Get saved comments, newest first.
+            var comments = await _context.CustomerComments
+                .AsNoTracking()
+                .Where(c => c.StaffReportId == report.ReportID)
+                .OrderByDescending(c => c.CreatedAt)
+                .ThenByDescending(c => c.CustomerCommentId)
+                .ToListAsync();
+
+            // Prepare the information for the PDF.
+            var model = new CustomerNoticeViewModel
+            {
+                Id = report.ReportID,
+                RecallNumber = report.RECALL_NUMBER,
+                Title = recall?.TRADE_NAME ?? report.RECALL_NUMBER,
+                Manufacturer = recall?.FIRM_NAME
+                    ?? "Manufacturer unavailable",
+                NoticeDate = report.DateCreated,
+                Description = recall?.PRODUCT_DESCRIPTION
+                    ?? "Device information unavailable",
+                ReportText = report.ReportText,
+                CommentCount = comments.Count,
+                Comments = comments
+            };
+
+            // Generate the PDF using QuestPDF.
+            byte[] pdfBytes = CustomerPdfService.Generate(model);
+
+            // Download the generated PDF.
+            return File(
+                pdfBytes,
+                "application/pdf",
+                $"ANDtr_Recall_Report_{id}.pdf");
+        }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]

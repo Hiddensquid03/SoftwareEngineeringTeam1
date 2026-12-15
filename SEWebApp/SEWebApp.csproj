@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -13,10 +13,11 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
   </ItemGroup>
 
 	<ItemGroup>
-		<Compile Remove="Views\StaffDraft\Index.cs"/>
+		<Compile Remove="Views\StaffDraft\Index.cs" />
 		<Compile Remove="Controllers\StaffDraftListController.cs" />
 	</ItemGroup>
 

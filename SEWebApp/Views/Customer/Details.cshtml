@@ -205,6 +205,15 @@
 
         <div class="device-actions">
 
+            
+            <a href="@Url.Action("DownloadPdf", "Customer", new { id = Model.Id })"
+               class="device-comment-button"
+               style="display: inline-block; text-decoration: none;">
+                Download PDF Report
+            </a>
+
+
+
             <a href="@Url.Action("Index", "Customer")"
                class="device-back-button">
                 &larr; Back to Shared Reviews
